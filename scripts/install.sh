@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# install.sh — Copy claude-toolkit commands and skills to ~/.claude
+# Usage:
+#   ./scripts/install.sh           # install everything globally
+#   ./scripts/install.sh --project # install into current project's .claude/
+
+set -e
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARGET_DIR="$HOME/.claude"
+
+if [[ "$1" == "--project" ]]; then
+  TARGET_DIR="$(pwd)/.claude"
+  echo "Installing into project: $TARGET_DIR"
+else
+  echo "Installing globally into: $TARGET_DIR"
+fi
+
+# Install commands
+COMMANDS_TARGET="$TARGET_DIR/commands"
+mkdir -p "$COMMANDS_TARGET"
+cp "$REPO_DIR/commands/"*.md "$COMMANDS_TARGET/"
+echo "✓ Commands installed to $COMMANDS_TARGET"
+
+# Install skills (each skill is a directory with SKILL.md)
+SKILLS_SRC="$REPO_DIR/skills"
+SKILLS_TARGET="$TARGET_DIR/skills"
+if [ "$(ls -A "$SKILLS_SRC" 2>/dev/null)" ]; then
+  mkdir -p "$SKILLS_TARGET"
+  for skill_dir in "$SKILLS_SRC"/*/; do
+    skill_name=$(basename "$skill_dir")
+    mkdir -p "$SKILLS_TARGET/$skill_name"
+    cp -r "$skill_dir"* "$SKILLS_TARGET/$skill_name/"
+    echo "✓ Skill '$skill_name' installed"
+  done
+else
+  echo "  (no skills to install yet)"
+fi
+
+echo ""
+echo "Done! Restart Claude Code to pick up new commands and skills."
