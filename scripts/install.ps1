@@ -16,11 +16,23 @@ $TargetDir = if ($Project) {
   "$HOME\.claude"
 }
 
-# Install commands
+# Install commands (flat .md files)
 $CommandsTarget = "$TargetDir\commands"
 New-Item -ItemType Directory -Force -Path $CommandsTarget | Out-Null
-Copy-Item "$RepoDir\commands\*.md" -Destination $CommandsTarget -Force
+$flatMd = Get-ChildItem -Path "$RepoDir\commands" -Filter "*.md" -File
+foreach ($f in $flatMd) {
+  Copy-Item $f.FullName -Destination $CommandsTarget -Force
+}
 Write-Host "✓ Commands installed to $CommandsTarget"
+
+# Install namespaced commands (subdirectories become namespace prefixes)
+$namespaceDirs = Get-ChildItem -Path "$RepoDir\commands" -Directory -ErrorAction SilentlyContinue
+foreach ($nsDir in $namespaceDirs) {
+  $nsDest = "$CommandsTarget\$($nsDir.Name)"
+  New-Item -ItemType Directory -Force -Path $nsDest | Out-Null
+  Copy-Item "$($nsDir.FullName)\*.md" -Destination $nsDest -Force
+  Write-Host "✓ Namespace '$($nsDir.Name):' commands installed to $nsDest"
+}
 
 # Install skills
 $SkillsSrc = "$RepoDir\skills"

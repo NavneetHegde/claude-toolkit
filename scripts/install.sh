@@ -16,11 +16,23 @@ else
   echo "Installing globally into: $TARGET_DIR"
 fi
 
-# Install commands
+# Install commands (flat .md files)
 COMMANDS_TARGET="$TARGET_DIR/commands"
 mkdir -p "$COMMANDS_TARGET"
-cp "$REPO_DIR/commands/"*.md "$COMMANDS_TARGET/"
+for f in "$REPO_DIR/commands/"*.md; do
+  [ -f "$f" ] && cp "$f" "$COMMANDS_TARGET/"
+done
 echo "✓ Commands installed to $COMMANDS_TARGET"
+
+# Install namespaced commands (subdirectories become namespace prefixes)
+for ns_dir in "$REPO_DIR/commands/"/*/; do
+  [ -d "$ns_dir" ] || continue
+  ns_name=$(basename "$ns_dir")
+  ns_dest="$COMMANDS_TARGET/$ns_name"
+  mkdir -p "$ns_dest"
+  cp "$ns_dir"*.md "$ns_dest/"
+  echo "✓ Namespace '$ns_name:' commands installed to $ns_dest"
+done
 
 # Install skills (each skill is a directory with SKILL.md)
 SKILLS_SRC="$REPO_DIR/skills"

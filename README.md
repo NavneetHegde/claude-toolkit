@@ -21,6 +21,14 @@ A collection of reusable [Claude Code](https://claude.ai/code) slash commands an
 | `/test-all` | Run full test suite (unit + integration) |
 | `/aspire-run` | Launch .NET Aspire dashboard (customize script path for your project) |
 
+### Namespaced commands (`/nh:command`)
+
+Commands under `commands/nh/` are installed as `/nh:<name>` — a personal namespace for project-scaffolding and workflow commands.
+
+| Command | Description |
+|---|---|
+| `/nh:new-aspire-solution` | Scaffold a new .NET Aspire solution interactively (fetches latest SDK versions from NuGet) |
+
 ### Skills
 
 > Planned — skills will be added here as the toolkit grows.
@@ -71,16 +79,18 @@ After installing, use commands in any Claude Code session:
 
 ## Adding your own
 
-1. Create a `.md` file in `commands/` — the filename becomes the slash command name
-2. For skills, create `skills/<skill-name>/SKILL.md`
-3. Run the install script to pick up changes
+1. Flat command: create a `.md` file in `commands/` — invoked as `/<name>`
+2. Namespaced command: create a `.md` file in `commands/<namespace>/` — invoked as `/<namespace>:<name>`
+3. For skills, create `skills/<skill-name>/SKILL.md`
+4. Run the install script to pick up changes
 
 ## Structure
 
 ```
-commands/       Slash command definitions (.md files)
-skills/         Skill definitions (each in its own directory)
-scripts/        Install scripts for Mac/Linux and Windows
+commands/           Flat slash command definitions (.md files)
+commands/nh/        Namespaced commands invoked as /nh:<name>
+skills/             Skill definitions (each in its own directory)
+scripts/            Install scripts for Mac/Linux and Windows
 ```
 
 ## Contributing
